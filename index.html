@@ -1,0 +1,413 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex,nofollow">
+<meta name="theme-color" content="#8a1f2b">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Shipments">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="icon-192.png">
+<title>Shipment Dashboard</title>
+<style>
+:root{--bg:#faf8f5;--panel:#fff;--line:#e4dfd7;--fg:#1f1d1a;--muted:#6b665e;--ok:#2e7d4f;--warn:#b7791f;--bad:#b83232;--blue:#2f6fa8;--accent:#8a1f2b}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--fg);font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;font-size:15px;line-height:1.45;font-variant-numeric:tabular-nums}
+.wrap{max-width:1100px;margin:0 auto;padding:16px}
+h1{font-family:Georgia,serif;font-weight:400;font-size:28px;margin:4px 0 8px}
+h2{font-size:18px;margin:0 0 6px}
+p{margin:0 0 8px}
+.muted{color:var(--muted);font-size:13px}
+section{margin-top:32px}
+.banner{border:1px solid var(--line);background:var(--panel);border-radius:8px;padding:10px 12px;margin:8px 0;display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:space-between}
+.banner .txt{font-size:13px;flex:1 1 300px}
+button{font:inherit;cursor:pointer;border:1px solid var(--accent);background:var(--accent);color:#fff;border-radius:6px;padding:7px 14px}
+button:disabled{opacity:.55;cursor:default}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:14px}
+.controls{display:flex;flex-wrap:wrap;gap:14px;align-items:flex-end;margin-top:12px}
+.controls label{display:flex;flex-direction:column;gap:2px;font-size:13px;color:var(--muted)}
+select,input[type=date]{font:inherit;color:var(--fg);background:#fff;border:1px solid var(--line);border-radius:6px;padding:6px 8px}
+.custom{display:flex;gap:14px;flex-wrap:wrap}
+.custom[hidden]{display:none}
+.tiles{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px;margin-top:14px}
+.tile{background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:10px 14px;min-width:0}
+.tile .k{font-size:13px;color:var(--muted);display:block}
+.tile .v{font-family:Georgia,serif;font-size:32px;line-height:1.2;display:block}
+.tile .n{font-size:12px;color:var(--muted);display:block}
+.tile.warn{border-color:var(--warn)}.tile.bad{border-color:var(--bad)}.tile.ok{border-color:var(--ok)}
+.seg{display:flex;height:32px;gap:2px;margin:8px 0 12px}
+.seg i{display:block;min-width:3px;border-radius:3px}
+.legend{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:4px 18px}
+.legend div{display:flex;align-items:center;gap:8px}
+.legend .sw{width:12px;height:12px;border-radius:2px;flex:none}
+.legend .c{margin-left:auto;white-space:nowrap}
+.action{border-left:4px solid var(--warn)}
+.brow{margin-bottom:8px}
+.brow .t{display:flex;justify-content:space-between;gap:8px}
+.track{height:14px;border-radius:3px;background:var(--line);overflow:hidden;margin-top:2px}
+.fill{height:100%;border-radius:3px;background:var(--warn)}
+.tw{overflow-x:auto}
+table{border-collapse:collapse;width:100%;min-width:520px}
+th,td{text-align:left;padding:6px 8px;border-bottom:1px solid var(--line);white-space:nowrap}
+th{color:var(--muted);font-weight:600;font-size:13px;cursor:pointer;user-select:none}
+th:hover{color:var(--fg)}
+td.r,th.r{text-align:right}
+.alert{border:2px solid var(--bad);background:#fdf1f1;border-radius:8px;padding:14px;margin-top:14px}
+.alert b{color:var(--bad)}
+#progress{font-size:13px;color:var(--muted);width:100%}
+@media (max-width:600px){.wrap{padding:10px}h1{font-size:23px}.tile .v{font-size:26px}}
+body{padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left)}
+button,select,input{min-height:44px}
+button.ghost{background:#fff;color:var(--accent)}
+#lock{max-width:360px;margin:18vh auto 0;padding:16px;text-align:center}
+#lock input{width:100%;font:inherit;border:1px solid var(--line);border-radius:6px;padding:8px 10px;margin:10px 0}
+#lock button{width:100%}
+#lockmsg{color:var(--bad);min-height:1.4em;margin-top:8px}
+.stale{border:2px solid var(--bad);background:#fdf1f1;border-radius:8px;padding:8px 12px;margin:8px 0;font-weight:600;color:var(--bad)}
+.btns{display:flex;gap:8px;flex-wrap:wrap}
+td:first-child,th:first-child{position:sticky;left:0;background:var(--panel);z-index:1;box-shadow:1px 0 0 var(--line)}
+.controls select,.controls input[type=date]{min-width:150px}
+@media (max-width:600px){.tiles{grid-template-columns:repeat(2,1fr)}.controls{gap:10px}.controls label{flex:1 1 140px}.controls select,.controls input[type=date]{width:100%}.tile{padding:8px 10px}}
+</style>
+</head>
+<body>
+<div id="lock">
+<h1>Shipment Dashboard</h1>
+<form id="lockform" autocomplete="off">
+ <input type="password" id="pw" placeholder="Password" aria-label="Password" autocomplete="current-password">
+ <button type="submit" id="unlockBtn">Unlock</button>
+</form>
+<div id="lockmsg" role="alert"></div>
+</div>
+
+<div class="wrap" id="app" hidden>
+<header>
+<h1>Shipment Dashboard</h1>
+<p id="takeaway"></p>
+<p class="muted">Coverage: <span id="coverage">&mdash;</span>.</p>
+<div class="banner">
+ <div class="txt">Last updated: <b id="snaplabel">&mdash;</b>. Today means the day of the last update.<span id="savedcopy"></span></div>
+ <div class="btns"><button id="checkBtn" type="button">Check for new data</button><button id="lockBtn" type="button" class="ghost">Lock</button></div>
+ <div id="progress" role="status"></div>
+</div>
+<div id="stale" class="stale" hidden></div>
+</header>
+
+<div id="main">
+<div class="card controls">
+ <label>Date range<select id="range" aria-label="Date range"></select></label>
+ <div class="custom" id="custom" hidden>
+  <label>From<input type="date" id="start" min="2020-01-01" max="2035-12-31"></label>
+  <label>To<input type="date" id="end" min="2020-01-01" max="2035-12-31"></label>
+ </div>
+ <div><span class="muted">Showing</span><br><b id="rangelabel">&mdash;</b></div>
+</div>
+<p class="muted" style="margin-top:6px">Shipments are counted by booked date and Shopify orders by order date. Everything below follows this range.</p>
+
+<div class="tiles" id="tiles"></div>
+<p class="muted" style="margin-top:8px">RTO % means: of the shipments that have finished (delivered or returned), how many came back. RTO % = RTO divided by (Delivered + RTO). Shipments still on the way are not in it. First attempt delivery counts only shipments where the courier recorded attempts (NimbusPost, booked in the last 45 days).</p>
+
+<section><h2>Where every shipment is now</h2><div class="card" id="segments"></div></section>
+<section><h2>Needs action: why shipments are undelivered</h2>
+ <div class="card action"><p class="muted">Shipments in NDR in this range, by the reason the courier gave.</p><div id="ndr"></div></div></section>
+<section><h2>Tier-wise performance</h2><div class="card tw"><table id="t_tiers"></table></div>
+ <p class="muted">Metro is the 8 metros with their satellite cities and all of Delhi, Tier 1 is state capitals and large cities, and Tier 2 is district headquarters and growing cities. Tier 3 and Tier 4 are everywhere else, split by state (Tier 3 in 14 more developed states, Tier 4 in the rest), not by population.</p></section>
+<section><h2>Courier performance</h2><p class="muted">Bluedart, Delhivery and Shadowfax each group all their service names.</p><div class="card tw"><table id="t_couriers"></table></div></section>
+<section><h2>Pincode performance</h2>
+ <p id="pinsum"></p>
+ <div class="card controls" style="margin-top:0;margin-bottom:10px">
+  <label>Minimum orders<select id="minOrders"></select></label>
+  <label>RTO band<select id="band"></select></label>
+  <label>Tier<select id="tier"></select></label>
+ </div>
+ <div class="card tw"><table id="t_pins"></table></div><p class="muted">Open means not yet delivered or returned. Tap a column heading to sort.</p></section>
+<section><h2>State performance</h2><p class="muted">Pincodes are thin, so states show the usable RTO pattern.</p><div class="card tw"><table id="t_states"></table></div></section>
+</div>
+</div>
+
+<script>
+/* ===== LOGIC (no DOM access: loaded by node for verification) ===== */
+const GF = (function () {
+  const DEFAULTS = {range: 'last30', minOrders: 2, band: 0, tier: 'all'};
+  function parseCSV(text) {
+    if (text.charCodeAt(0) === 0xFEFF) text = text.slice(1);
+    const rows = []; let row = [], f = '', q = false, i = 0, n = text.length;
+    while (i < n) {
+      const c = text[i];
+      if (q) {
+        if (c === '"') { if (text[i + 1] === '"') { f += '"'; i += 2; continue; } q = false; i++; continue; }
+        f += c; i++; continue;
+      }
+      if (c === '"') { q = true; i++; }
+      else if (c === ',') { row.push(f); f = ''; i++; }
+      else if (c === '\r') { i++; }
+      else if (c === '\n') { row.push(f); rows.push(row); row = []; f = ''; i++; }
+      else { f += c; i++; }
+    }
+    if (f !== '' || row.length) { row.push(f); rows.push(row); }
+    if (!rows.length) return [];
+    const head = rows[0];
+    return rows.slice(1).filter(r => !(r.length === 1 && r[0] === '')).map(r => {
+      const o = {}; head.forEach((h, k) => { o[h] = r[k] === undefined ? '' : r[k]; }); return o;
+    });
+  }
+  const addDays = (s, n) => { const d = new Date(s + 'T00:00:00Z'); d.setUTCDate(d.getUTCDate() + n); return d.toISOString().slice(0, 10); };
+  const MON = ['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
+  const fmtD = (s, y) => { const [Y, M, D] = s.split('-'); return (+D) + ' ' + MON[+M - 1] + (y ? ' ' + Y : ''); };
+  const pct1 = (a, b) => b ? Math.round(1000 * a / b) / 10 : null;
+  const cnt = (rows, s) => rows.filter(r => r.status === s).length;
+  function tally(rows) {
+    const d = cnt(rows, 'DELIVERED'), t = cnt(rows, 'RTO');
+    return {orders: rows.length, delivered: d, rto: t, rto_pct: pct1(t, d + t), open: rows.length - d - t};
+  }
+  function faOf(rows) {
+    const fa = rows.filter(r => r.first_attempt_delivered === '0' || r.first_attempt_delivered === '1');
+    const f1 = fa.filter(r => r.first_attempt_delivered === '1').length;
+    return {den: fa.length, num: f1, pct: pct1(f1, fa.length), text: fa.length ? f1 + ' of ' + fa.length : '—'};
+  }
+  function groupBy(rows, keyFn) { const m = new Map(); rows.forEach(r => { const k = keyFn(r); if (!m.has(k)) m.set(k, []); m.get(k).push(r); }); return m; }
+  function top(rows, k) {
+    const m = groupBy(rows, r => r[k] || 'Not known'); let best = null, bn = -1;
+    m.forEach((v, key) => { if (v.length > bn) { bn = v.length; best = key; } });
+    return best;
+  }
+  function courierGroup(c) { const l = (c || '').toLowerCase(); return l.includes('blue') ? 'Bluedart' : l.includes('delhivery') ? 'Delhivery' : l.includes('shadowfax') ? 'Shadowfax' : (c || 'Not known'); }
+  const bySize = (a, b) => b.orders - a.orders || (b.rto_pct ?? -1) - (a.rto_pct ?? -1);
+  function pinRows(ships) {
+    return Array.from(groupBy(ships, r => r.pincode || 'Not known').values()).map(v =>
+      Object.assign({pincode: v[0].pincode || 'Not known', city: top(v, 'city'), state: top(v, 'state'), tier: v[0].tier || 'Unclassified'}, tally(v)));
+  }
+  function rangeInfo(snap, ships, p) {
+    const t = snap.snapshot_date, kind = p.range || 'last30';
+    const dates = ships.map(r => r.booked_date).filter(Boolean).sort();
+    const first = dates.length ? dates[0] : t;
+    let s = addDays(t, -29), e = t;
+    if (kind === 'today') s = t;
+    else if (kind === 'yesterday') { s = e = addDays(t, -1); }
+    else if (kind === 'last7') s = addDays(t, -6);
+    else if (kind === 'month') s = t.slice(0, 8) + '01';
+    else if (kind === 'all') s = first;
+    else if (kind === 'custom') { s = p.start || first; e = p.end || t; }
+    if (s > e) { const x = s; s = e; e = x; }
+    const label = s === e ? fmtD(s, true) : fmtD(s, s.slice(0, 4) !== e.slice(0, 4)) + ' – ' + fmtD(e, true);
+    return {start: s, end: e, label, shopify_ok: s >= snap.shopify_earliest ? 1 : 0, shopify_from: fmtD(snap.shopify_earliest, true)};
+  }
+  function computeAll(shipsAll, shop, snap, p) {
+    p = Object.assign({}, DEFAULTS, p || {});
+    const ri = rangeInfo(snap, shipsAll, p);
+    const ships = shipsAll.filter(r => r.booked_date >= ri.start && r.booked_date <= ri.end);
+    const n = ships.length, fa = faOf(ships);
+    const shopIn = shop.filter(x => x.cancelled === '0' && x.created_date >= ri.start && x.created_date <= ri.end);
+    const k = {shopify: ri.shopify_ok ? shopIn.length : null, booked: n, pending: cnt(ships, 'PENDING'), in_transit: cnt(ships, 'IN_TRANSIT'),
+      ofd: cnt(ships, 'OFD'), ndr: cnt(ships, 'NDR'), delivered: cnt(ships, 'DELIVERED'), rto: cnt(ships, 'RTO'),
+      crossed: ships.filter(r => r.crossed_edd === '1').length, fa_den: fa.den, fa_num: fa.den ? fa.num : null, fa_pct: fa.pct};
+    ['in_transit', 'ofd', 'ndr', 'delivered', 'rto'].forEach(x => { k['share_' + x] = pct1(k[x], n); });
+    k.rto_pct = pct1(k.rto, k.delivered + k.rto);
+    const status_rows = [['Delivered', 'delivered'], ['Out for delivery', 'ofd'], ['In transit', 'in_transit'], ['Waiting for pickup', 'pending'], ['Undelivered / NDR', 'ndr'], ['RTO (returning to us)', 'rto']]
+      .map(([status, key]) => ({status, n: k[key], share_pct: pct1(k[key], n)}));
+    const ndr_rows = Array.from(groupBy(ships.filter(r => r.status === 'NDR'), r => r.ndr_reason || 'Reason not given').entries()).map(([reason, v]) => ({reason, n: v.length}));
+    const names = ['Metro', 'Tier 1', 'Tier 2', 'Tier 3', 'Tier 4'].concat(ships.some(r => !r.tier) ? ['Unclassified'] : []);
+    const tiers = names.map(name => {
+      const v = ships.filter(r => (r.tier || 'Unclassified') === name), t = tally(v), f = faOf(v);
+      return {tier: name,
+        shopify: ri.shopify_ok ? shopIn.filter(x => (x.tier || 'Unclassified') === name).length : null,
+        booked: v.length, share_pct: pct1(v.length, n), delivered: t.delivered, rto: t.rto, rto_pct: t.rto_pct,
+        ndr: cnt(v, 'NDR'), transit: cnt(v, 'IN_TRANSIT') + cnt(v, 'OFD'), fa_pct: f.pct, fa_text: f.text, crossed: v.filter(r => r.crossed_edd === '1').length};
+    });
+    const couriers = Array.from(groupBy(ships, r => courierGroup(r.courier)).entries()).map(([courier, v]) => {
+      const t = tally(v), f = faOf(v);
+      return {courier, booked: t.orders, delivered: t.delivered, rto: t.rto, rto_pct: t.rto_pct, ndr: cnt(v, 'NDR'),
+        transit: cnt(v, 'IN_TRANSIT') + cnt(v, 'OFD'), fa_pct: f.pct, fa_text: f.text, crossed: v.filter(r => r.crossed_edd === '1').length};
+    }).sort((a, b) => b.booked - a.booked);
+    const min = +p.minOrders, band = +p.band, allPins = pinRows(ships);
+    const matching = allPins.filter(r => r.orders >= min && (band === 0 || (r.rto_pct != null && r.rto_pct >= band)) && (!p.tier || p.tier === 'all' || r.tier === p.tier));
+    const pins = matching.slice().sort(bySize).slice(0, 50);
+    const pin_summary = {ten_plus: allPins.filter(r => r.orders >= 10).length, total_pins: allPins.length, matching: matching.length, shown: Math.min(matching.length, 50)};
+    const states = Array.from(groupBy(ships, r => r.state || 'Not known').entries()).map(([state, v]) => Object.assign({state}, tally(v))).sort(bySize);
+    return {ri, kpis: k, status_rows, ndr_rows, tiers, couriers, pins, pin_summary, states};
+  }
+  // ---- encrypted data file (format v1): see README ----
+  const b64 = s => { const bin = atob(s), u = new Uint8Array(bin.length); for (let i = 0; i < bin.length; i++) u[i] = bin.charCodeAt(i); return u; };
+  async function decryptEnc(text, password, subtle) {
+    let f;
+    try { f = JSON.parse(text); } catch (e) { const er = new Error('damaged'); er.code = 'damaged'; throw er; }
+    if (!f || f.v !== 1 || f.kdf !== 'PBKDF2-SHA256' || !f.salt || !f.iv || !f.ct) { const er = new Error('damaged'); er.code = 'damaged'; throw er; }
+    const base = await subtle.importKey('raw', new TextEncoder().encode(password), 'PBKDF2', false, ['deriveKey']);
+    const key = await subtle.deriveKey({name: 'PBKDF2', salt: b64(f.salt), iterations: f.iter, hash: 'SHA-256'}, base, {name: 'AES-GCM', length: 256}, false, ['decrypt']);
+    let pt;
+    try { pt = await subtle.decrypt({name: 'AES-GCM', iv: b64(f.iv)}, key, b64(f.ct)); }
+    catch (e) { const er = new Error('Wrong password'); er.code = 'wrong'; throw er; }
+    let o;
+    try { o = JSON.parse(new TextDecoder().decode(pt)); } catch (e) { const er = new Error('damaged'); er.code = 'damaged'; throw er; }
+    const snaps = parseCSV(o.snapshot_csv), ships = parseCSV(o.shipments_csv), shop = parseCSV(o.shopify_orders_csv);
+    if (!snaps.length || !snaps[0].snapshot_date || !ships.length) { const er = new Error('damaged'); er.code = 'damaged'; throw er; }
+    return {ships, shop, snap: snaps[0], generated_at: o.generated_at || ''};
+  }
+  return {parseCSV, computeAll, decryptEnc, DEFAULTS};
+})();
+
+if (typeof module !== 'undefined') module.exports = GF;
+
+/* ===== UI (browser only) ===== */
+if (typeof document !== 'undefined') (function () {
+  const $ = id => document.getElementById(id);
+  const fmtN = n => Number(n).toLocaleString('en-IN');
+  const OPTS = {
+    range: [['today','Today'],['yesterday','Yesterday'],['last7','Last 7 days'],['month','This month'],['last30','Last 30 days'],['all','All time'],['custom','Custom range']],
+    minOrders: [['10','10 or more'],['5','5 or more'],['3','3 or more'],['2','2 or more'],['1','All']],
+    band: [['0','All'],['70','70% and above'],['80','80% and above'],['100','100%']],
+    tier: [['all','All'],['Metro','Metro'],['Tier 1','Tier 1'],['Tier 2','Tier 2'],['Tier 3','Tier 3'],['Tier 4','Tier 4']]
+  };
+  const P = {range: 'last30', minOrders: 2, band: 0, tier: 'all', start: '', end: ''};
+  let DATA = null;
+  const sortState = {};
+  const el = (tag, cls, txt) => { const e = document.createElement(tag); if (cls) e.className = cls; if (txt !== undefined) e.textContent = txt; return e; };
+
+  ['range', 'minOrders', 'band', 'tier'].forEach(k => {
+    const s = $(k); OPTS[k].forEach(([v, t]) => s.appendChild(new Option(t, v))); s.value = String(P[k]);
+    s.onchange = () => { P[k] = (k === 'minOrders' || k === 'band') ? Number(s.value) : s.value; render(); };
+  });
+  ['start', 'end'].forEach(k => { $(k).onchange = () => { if ($(k).value) { P[k] = $(k).value; render(); } }; });
+
+  const KEY = 'sd_pw';
+  const lockEl = $('lock'), appEl = $('app');
+  let PW = '', LASTGEN = '';
+  function showLock(msg) { appEl.hidden = true; lockEl.hidden = false; $('lockmsg').textContent = msg || ''; $('pw').value = ''; }
+  async function fetchEnc() {
+    const r = await fetch('data.enc?t=' + Date.now(), {cache: 'no-store'});
+    if (r.status === 404) { const e = new Error('missing'); e.code = 'missing'; throw e; }
+    if (!r.ok) throw new Error('HTTP ' + r.status);
+    return {text: await r.text(), saved: r.headers.get('x-saved-copy') === '1'};
+  }
+  function paintBanner(saved) {
+    $('snaplabel').textContent = DATA.snap.snapshot_label; $('coverage').textContent = DATA.snap.coverage;
+    $('savedcopy').textContent = saved ? ' You are offline: showing saved copy.' : '';
+    const g = Date.parse(DATA.generated_at), st = $('stale');
+    if (isNaN(g)) { st.hidden = false; st.textContent = 'Warning: the age of this data is unknown.'; return; }
+    const h = (Date.now() - g) / 3600000;
+    if (h > 24) { const d = Math.floor(h / 24), hh = Math.floor(h % 24); st.hidden = false;
+      st.textContent = 'Stale data: published ' + (d ? d + ' day' + (d > 1 ? 's ' : ' ') : '') + hh + ' hour' + (hh === 1 ? '' : 's') + ' ago (older than 24 hours).'; }
+    else st.hidden = true;
+  }
+  // returns 'ok' or an error message string
+  async function open(pw, fromSaved) {
+    let enc;
+    try { enc = await fetchEnc(); }
+    catch (e) { return e.code === 'missing' ? 'No data has been published yet.' : 'Cannot reach the data file and no saved copy is available.'; }
+    try { DATA = await GF.decryptEnc(enc.text, pw, crypto.subtle); }
+    catch (e) { return e.code === 'wrong' ? 'Wrong password' : 'The data file is damaged.'; }
+    PW = pw; LASTGEN = DATA.generated_at; localStorage.setItem(KEY, pw);
+    lockEl.hidden = true; appEl.hidden = false; paintBanner(enc.saved); render();
+    return 'ok';
+  }
+  $('lockform').onsubmit = async ev => {
+    ev.preventDefault(); const pw = $('pw').value; if (!pw) return;
+    const b = $('unlockBtn'); b.disabled = true; $('lockmsg').textContent = 'Unlocking...';
+    const res = await open(pw); b.disabled = false; $('lockmsg').textContent = res === 'ok' ? '' : res; if (res === 'ok') $('pw').value = '';
+  };
+  $('lockBtn').onclick = () => { localStorage.removeItem(KEY); PW = ''; DATA = null; R = null; showLock(''); };
+  $('checkBtn').onclick = async () => {
+    const b = $('checkBtn'), prog = $('progress'); b.disabled = true; prog.textContent = 'Checking...';
+    const before = LASTGEN, res = await open(PW);
+    prog.textContent = res !== 'ok' ? res : (LASTGEN !== before ? 'New data loaded.' : 'Already up to date.'); b.disabled = false;
+  };
+  setInterval(() => { if (DATA) paintBanner($('savedcopy').textContent !== ''); }, 60000);
+  if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch(() => {});
+  (async () => {
+    const saved = localStorage.getItem(KEY);
+    if (!saved) { showLock(''); return; }
+    $('lockmsg').textContent = 'Opening...';
+    const res = await open(saved);
+    if (res === 'Wrong password') localStorage.removeItem(KEY);
+    if (res !== 'ok') showLock(res);
+  })();
+
+  function table(id, cols, rows, defaultSort) {
+    const t = $(id), st = sortState[id] || (sortState[id] = {key: null, dir: 1});
+    let data = rows.slice();
+    if (st.key) {
+      const k = st.key, d = st.dir;
+      data.sort((x, y) => { const a = x[k], b = y[k]; if (a == null && b == null) return 0; if (a == null) return 1; if (b == null) return -1;
+        return (typeof a === 'string' ? a.localeCompare(b) : a - b) * d; });
+    }
+    const thead = el('thead'), hr = el('tr');
+    cols.forEach(([key, label, kind]) => {
+      const th = el('th', kind === 't' ? '' : 'r', label + (st.key === key ? (st.dir > 0 ? ' ▲' : ' ▼') : ''));
+      th.onclick = () => { if (st.key === key) st.dir = -st.dir; else { st.key = key; st.dir = kind === 't' ? 1 : -1; } renderTables(); };
+      hr.appendChild(th);
+    });
+    thead.appendChild(hr);
+    const tb = el('tbody');
+    if (!data.length) { const r = el('tr'), td = el('td', '', 'No shipments match.'); td.colSpan = cols.length; r.appendChild(td); tb.appendChild(r); }
+    data.forEach(row => {
+      const r = el('tr');
+      cols.forEach(([key, , kind]) => {
+        const v = row[key]; let s;
+        if (v == null || v === '') s = '—'; else if (kind === 'p') s = v + '%'; else if (kind === 't') s = String(v); else s = fmtN(v);
+        r.appendChild(el('td', kind === 't' ? '' : 'r', s));
+      });
+      tb.appendChild(r);
+    });
+    t.replaceChildren(thead, tb);
+  }
+  let R = null;
+  function renderTables() {
+    table('t_tiers', [['tier','Tier','t'],['shopify','Orders on Shopify'],['booked','Booked'],['share_pct','Share of booked','p'],['delivered','Delivered'],['rto','RTO'],['rto_pct','RTO %','p'],['ndr','NDR'],['transit','In transit + OFD'],['fa_pct','First attempt %','p'],['fa_text','First attempt (x of y)','t'],['crossed','Crossed EDD']], R.tiers);
+    table('t_couriers', [['courier','Courier','t'],['booked','Booked'],['delivered','Delivered'],['rto','RTO'],['rto_pct','RTO %','p'],['ndr','NDR'],['transit','In transit + OFD'],['fa_pct','First attempt %','p'],['fa_text','First attempt (x of y)','t'],['crossed','Crossed EDD']], R.couriers);
+    table('t_pins', [['pincode','Pincode','t'],['city','City','t'],['state','State','t'],['tier','Tier','t'],['orders','Orders'],['delivered','Delivered'],['rto','RTO'],['rto_pct','RTO %','p'],['open','Open']], R.pins);
+    table('t_states', [['state','State','t'],['orders','Orders'],['delivered','Delivered'],['rto','RTO'],['rto_pct','RTO %','p'],['open','Open']], R.states);
+  }
+  const TONE = {Delivered: 'var(--ok)', 'Out for delivery': '#7a5fb0', 'In transit': 'var(--blue)', 'Waiting for pickup': '#9a958c', 'Undelivered / NDR': 'var(--warn)', 'RTO (returning to us)': 'var(--bad)'};
+  function render() {
+    if (!DATA) return;
+    R = GF.computeAll(DATA.ships, DATA.shop, DATA.snap, P);
+    $('custom').hidden = P.range !== 'custom';
+    if (P.range === 'custom') { $('start').value = P.start || R.ri.start; $('end').value = P.end || R.ri.end; }
+    $('rangelabel').textContent = R.ri.label;
+    const k = R.kpis, f = v => v == null ? '—' : fmtN(v), pc = v => v == null ? '—' : v + '%';
+    $('takeaway').innerHTML = '';
+    $('takeaway').append(el('b', '', f(k.booked)), ' shipments booked in ', el('b', '', R.ri.label), ': ', el('b', '', f(k.delivered)), ' delivered, ',
+      el('b', '', f(k.rto)), ' returned to us (RTO), ', el('b', '', f(k.ndr)), ' undelivered (NDR). RTO %: ', el('b', '', pc(k.rto_pct)), '.');
+    const tiles = [
+      ['Orders on Shopify', f(k.shopify), R.ri.shopify_ok ? 'Cancelled orders left out.' : 'Not available: Shopify data starts ' + R.ri.shopify_from + '.', ''],
+      ['Orders booked', f(k.booked), 'Waiting for pickup: ' + f(k.pending), ''],
+      ['In transit', f(k.in_transit), pc(k.share_in_transit) + ' of booked', ''],
+      ['Out for delivery', f(k.ofd), pc(k.share_ofd) + ' of booked', ''],
+      ['NDR (undelivered)', f(k.ndr), pc(k.share_ndr) + ' of booked', 'warn'],
+      ['Delivered', f(k.delivered), pc(k.share_delivered) + ' of booked', 'ok'],
+      ['RTO', f(k.rto), pc(k.share_rto) + ' of booked', 'bad'],
+      ['Orders crossed EDD', f(k.crossed), 'COD only. Shipway gives no expected delivery date (EDD).', 'warn'],
+      ['First attempt delivery', pc(k.fa_pct), f(k.fa_num) + ' of ' + f(k.fa_den) + ' shipments with attempts recorded', '']];
+    $('tiles').replaceChildren(...tiles.map(([a, b, c, cls]) => { const d = el('div', 'tile ' + cls); d.append(el('span', 'k', a), el('span', 'v', b), el('span', 'n', c)); return d; }));
+    // segments
+    const seg = $('segments'); seg.replaceChildren();
+    if (!k.booked) seg.textContent = 'No shipments booked in this range.';
+    else {
+      const bar = el('div', 'seg'), leg = el('div', 'legend');
+      R.status_rows.forEach(r => {
+        const col = TONE[r.status], sh = r.share_pct == null ? '—' : r.share_pct + '%', tx = r.status + ': ' + fmtN(r.n) + ' shipments (' + sh + ')';
+        if (r.n > 0) { const i = el('i'); i.style.flex = r.n + ' 0 0'; i.style.background = col; i.title = tx; bar.appendChild(i); }
+        const d = el('div'); const sw = el('span', 'sw'); sw.style.background = col; d.title = tx;
+        d.append(sw, el('span', '', r.status), el('span', 'c', fmtN(r.n) + ' (' + sh + ')')); leg.appendChild(d);
+      });
+      seg.append(bar, leg);
+    }
+    // ndr
+    const nd = $('ndr'); nd.replaceChildren();
+    if (!R.ndr_rows.length) nd.textContent = 'Nothing to show for this range.';
+    else { const rows = R.ndr_rows.slice().sort((a, b) => b.n - a.n), mx = rows[0].n || 1;
+      rows.forEach(r => { const row = el('div', 'brow'), t = el('div', 't'); t.append(el('span', '', r.reason), el('b', '', fmtN(r.n)));
+        const tr = el('div', 'track'), fl = el('div', 'fill'); fl.style.width = Math.max(1, 100 * r.n / mx) + '%'; tr.appendChild(fl); row.append(t, tr); row.title = r.reason + ': ' + fmtN(r.n) + ' shipments'; nd.appendChild(row); }); }
+    const ps = R.pin_summary;
+    $('pinsum').replaceChildren(`In this range, `, el('b', '', fmtN(ps.ten_plus)), ' pincodes have 10 or more shipments, out of ', el('b', '', fmtN(ps.total_pins)), ' pincodes. ',
+      el('b', '', fmtN(ps.matching)), ' match the filters below; the top ', el('b', '', fmtN(ps.shown)), ' are listed.');
+    renderTables();
+  }
+
+})();
+</script>
+</body>
+</html>
